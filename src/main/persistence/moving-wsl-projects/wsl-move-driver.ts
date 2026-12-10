@@ -114,6 +114,8 @@ async function runMove(
   }
   const { host, scope } = prepared
   deps.progress({ distro, step: 'pausing-terminals', migrationId })
+  // Before the pause: sleeping the active workspace clears the focus the rewrite moves to the host.
+  const focusBeforePause = deps.sessionFocus()
   const paused = await pauseWslMoveScope(deps, scope, request.sleptPanes)
   if ('outcome' in paused) {
     return paused
@@ -129,7 +131,14 @@ async function runMove(
     prepared.plan.mappedDrives
   )
   try {
-    const journaled = await journalSleptWslMove(deps, prepared, migrationId, startedAt, slept)
+    const journaled = await journalSleptWslMove(
+      deps,
+      prepared,
+      migrationId,
+      startedAt,
+      slept,
+      focusBeforePause
+    )
     if ('outcome' in journaled) {
       return journaled
     }
