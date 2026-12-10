@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { WslMoveDriverDeps } from './execution/wsl-move-driver-ports'
+import type { WslMoveProgressEvent } from '../../../shared/wsl-move/wsl-move-driver-types'
 
 const calls = vi.hoisted((): string[] => [])
 const journalSleptWslMove = vi.hoisted(() => vi.fn())
@@ -40,11 +41,12 @@ const FOCUS = {
 describe("the move's focus before its pause", () => {
   it('is read before the pause clears it, and journaled with the move', async () => {
     journalSleptWslMove.mockResolvedValue({ outcome: 'refused', code: 'wsl_move_cancelled' })
+    const events: WslMoveProgressEvent[] = []
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the run reads only these before its journal.
     const deps = {
       newMigrationId: () => 'move-1',
       now: () => new Date(0),
-      progress: () => {},
+      progress: (event: WslMoveProgressEvent) => events.push(event),
       sessionFocus: () => {
         calls.push('focus')
         return FOCUS
@@ -53,5 +55,10 @@ describe("the move's focus before its pause", () => {
     await moveProjectsToWslHost(deps, { distro: 'Ubuntu' })
     expect(calls).toEqual(['focus', 'pause'])
     expect(journalSleptWslMove.mock.calls[0]?.[5]).toEqual(FOCUS)
+    // Refused after the pause: the run's end hands the window back the focus it cleared.
+    expect(events.at(-1)).toMatchObject({
+      result: { outcome: 'refused' },
+      focusBeforePause: FOCUS
+    })
   })
 })

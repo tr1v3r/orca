@@ -7,12 +7,15 @@ import type {
   WslMoveProgressStep,
   WslMoveResult
 } from '../../../../shared/wsl-move/wsl-move-driver-types'
+import type { WslMoveFocusBeforePause } from '../../../../shared/wsl-move/wsl-move-cutover'
 import type { WslMoveDriverDeps } from './wsl-move-driver-ports'
 
 export async function reportWslMoveRunEnd(
   deps: WslMoveDriverDeps,
   distro: string,
-  run: (tracked: WslMoveDriverDeps) => Promise<WslMoveResult>
+  run: (tracked: WslMoveDriverDeps) => Promise<WslMoveResult>,
+  /** The focus the run's pause cleared, once it paused; null before. */
+  pausedFocus: () => WslMoveFocusBeforePause | null = () => null
 ): Promise<WslMoveResult> {
   let lastStep: WslMoveProgressStep = 'preparing'
   const result = await run({
@@ -23,7 +26,10 @@ export async function reportWslMoveRunEnd(
     }
   })
   if (result.outcome !== 'moved') {
-    deps.progress({ distro, step: lastStep, result })
+    // Nothing moved: the window may take back the focus the pause cleared.
+    const focus = result.outcome === 'refused' || result.outcome === 'reset' ? pausedFocus() : null
+    const named = focus?.activeWorktreeId ? focus : null
+    deps.progress({ distro, step: lastStep, result, ...(named ? { focusBeforePause: named } : {}) })
   }
   return result
 }
