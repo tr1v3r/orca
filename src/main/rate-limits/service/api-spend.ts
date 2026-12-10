@@ -12,13 +12,26 @@ import { hostUsageCacheFile, invokeHostUsageAnalytics } from '../../usage/host-u
 const API_SPEND_SOURCES = {
   claude: { key: 'claudeUsage', cacheFile: 'orca-claude-usage.json' },
   codex: { key: 'codexUsage', cacheFile: 'orca-codex-usage.json' },
-  muse: { key: 'museUsage', cacheFile: 'orca-muse-usage.json' }
+  muse: { key: 'museUsage', cacheFile: 'orca-muse-usage.json' },
+  'opencode-go': { key: 'openCodeUsage', cacheFile: 'orca-opencode-usage.json' }
 } as const satisfies Partial<
   Record<ProviderRateLimits['provider'], { key: UsageProviderKey; cacheFile: string }>
 >
 
 export type ApiSpendProvider = keyof typeof API_SPEND_SOURCES
-export const API_SPEND_PROVIDERS: readonly ApiSpendProvider[] = ['claude', 'codex', 'muse']
+/** The rate-limit state slot each provider's reading lives in. */
+export const API_SPEND_SLOTS = {
+  claude: 'claude',
+  codex: 'codex',
+  muse: 'muse',
+  'opencode-go': 'opencodeGo'
+} as const satisfies Record<ApiSpendProvider, string>
+export const API_SPEND_PROVIDERS: readonly ApiSpendProvider[] = [
+  'claude',
+  'codex',
+  'muse',
+  'opencode-go'
+]
 
 // A first scan after tracking is turned on can be slow; a later poll asks again.
 const API_SPEND_READ_TIMEOUT_MS = 60_000

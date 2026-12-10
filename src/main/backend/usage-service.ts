@@ -126,7 +126,16 @@ export function createUsageService(host: UsageStoreHost) {
       pricesKnown: true
     }
   })
-  registerUsageQueries(handlers, 'openCodeUsage', stores.openCodeUsage)
+  registerUsageQueries(handlers, 'openCodeUsage', stores.openCodeUsage, async () => {
+    const s = await stores.openCodeUsage.getSummary('all', 'today')
+    // OpenCode records each message's cost; a model it can't price counts as $0, not unpriced.
+    return {
+      costUsd: s.estimatedCostUsd,
+      partlyUnpriced: false,
+      tokens: s.totalTokens,
+      pricesKnown: true
+    }
+  })
   registerUsageQueries(handlers, 'museUsage', stores.museUsage, async () => {
     const { lastScanCompletedAt } = stores.museUsage.getScanState()
     // Muse rereads a growing log from its start, so its spend rescans at most hourly.
