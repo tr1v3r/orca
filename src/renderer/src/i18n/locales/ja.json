@@ -27364,6 +27364,14 @@
       "wsl1": "{{distro}} は WSL 1 を使用しているため、Orca ホストを実行できません。{{command}} で変換してからプロジェクトをホストに移動するか、Orca から削除してください。",
       "checkAgain": "再確認"
     },
+    "offline": {
+      "title": "オフライン: {{distro}} で Windows から開いています",
+      "why": "Orca は WSL プロジェクトを Windows から開かなくなりました。引き続き使うには、このプロジェクトを {{distro}} ホストに移動するか、Orca から削除してください。ファイルはそのまま残ります。",
+      "wsl1": "{{distro}} は WSL 1 を使用しているため、Orca ホストを実行できません。{{command}} で変換してからこのプロジェクトをホストに移動するか、Orca から削除してください。",
+      "copyCommand": "{{command}} をコピー",
+      "move": "{{distro}} ホストに移動…",
+      "remove": "Orca から削除…"
+    },
     "repair": {
       "blockedUnreadable": "{{path}} (Orca がフォルダーにアクセスできません)"
     }

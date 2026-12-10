@@ -144,6 +144,7 @@ export function useNativeChatTranscriptWindow({
     kept,
     keepRows,
     transcriptKey,
+    scrollRef,
     virtualizer,
     virtualItems
   })

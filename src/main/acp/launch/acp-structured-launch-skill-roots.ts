@@ -1,6 +1,5 @@
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { PrepareNativeChatVisuals } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
-import { resolveProviderChildEnv } from '../../provider-process/provider-process-launch'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import type { AcpSkillRootsLaunch } from './acp-skill-roots'
 import type { NativeChatSkillRoot } from '../../native-chat/native-chat-skill-roots'
@@ -16,12 +15,15 @@ export function childEnvironmentView(
   inherited: NodeJS.ProcessEnv,
   envToDelete: readonly string[]
 ): Record<string, string> {
-  const resolved = resolveProviderChildEnv({ env, envToDelete }, inherited)
   const view: Record<string, string> = {}
-  for (const [key, value] of Object.entries(resolved)) {
+  for (const [key, value] of Object.entries(inherited)) {
     if (value !== undefined) {
       view[key] = value
     }
+  }
+  Object.assign(view, env)
+  for (const key of envToDelete) {
+    delete view[key]
   }
   return view
 }
